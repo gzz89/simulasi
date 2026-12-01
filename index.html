@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART GOVERNMENT | President Simulator</title>
+<style>
+  :root {
+    --bg: #081321;
+    --panel: #101f32;
+    --panel2: #162a42;
+    --line: #29415d;
+    --txt: #edf4ff;
+    --muted: #9bb0c8;
+    --blue: #4b9be8;
+    --gold: #d8b76d;
+    --green: #4bd0a2;
+    --red: #f17b7b;
+    --purple: #9b7bf1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at 80% 0, #1b3858 0, transparent 38%), var(--bg);
+    color: var(--txt);
+    font: 14px/1.5 'Inter', system-ui, -apple-system, Arial, sans-serif;
+  }
+  button, input, select, textarea { font: inherit; }
+  button {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    background: var(--blue);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: #243b56; border: 1px solid var(--line); }
+  button.gold { background: #b58c42; color: #111; }
+  button.danger { background: #9b2c2c; border: 1px solid #c53030; color: #fff; }
+  button.purple { background: #5a3ea8; border: 1px solid #7c5fd3; color: #fff; }
+  button:hover { filter: brightness(1.12); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .layout { display: grid; grid-template-columns: 245px 1fr; min-height: 100vh; }
+  .side {
+    background: #091523;
+    border-right: 1px solid var(--line);
+    padding: 20px 13px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand { padding: 6px 10px 22px; font-weight: 850; letter-spacing: 1px; }
+  .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 2px; }
+  .flag {
+    display: inline-block;
+    width: 26px;
+    height: 17px;
+    background: linear-gradient(#d84b4b 50%, white 50%);
+    margin-right: 8px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+  .navlabel { font-size: 10px; letter-spacing: 1.5px; color: #7189a4; padding: 13px 10px 5px; font-weight: 700; }
+  .nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #a9bdd3;
+    margin: 2px 0;
+    padding: 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+  }
+  .nav button.active, .nav button:hover {
+    background: #172d47;
+    border-color: #294b6d;
+    color: white;
+  }
+  .nav button.admin-nav.active, .nav button.admin-nav:hover {
+    background: #271c45;
+    border-color: #5b439c;
+    color: #e2d8ff;
+  }
+  .nav button span { display: inline-block; width: 25px; }
+
+  .main { min-width: 0; }
+  .top {
+    height: 66px;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: #0a1726ed;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    backdrop-filter: blur(12px);
+  }
+  .top small { display: block; color: var(--muted); }
+  .topright { display: flex; gap: 8px; align-items: center; }
+  .pill { font-size: 10px; border: 1px solid var(--line); border-radius: 20px; padding: 6px 9px; color: #c1d1e3; font-weight: 600; }
+  .content { max-width: 1450px; margin: auto; padding: 24px; }
+
+  .pagehead { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap; }
+  .eyebrow { font-size: 10px; letter-spacing: 1.7px; color: var(--blue); font-weight: 800; }
+  .eyebrow.purple { color: var(--purple); }
+  .pagehead h1 { font-size: 25px; margin: 4px 0; }
+  .muted, .sub { color: var(--muted); }
+  .sub { margin: 0; }
+
+  .grid { display: grid; gap: 13px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 14px; }
+  .two { grid-template-columns: 1.2fr 1fr; }
+  .two-eq { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: repeat(3, 1fr); }
+
+  .card {
+    background: linear-gradient(145deg, var(--panel), #0d1a2a);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .card.admin-card {
+    border-color: #3d2e6b;
+    background: linear-gradient(145deg, #131932, #0d1426);
+  }
+  .statlabel { font-size: 10px; color: var(--muted); font-weight: 750; letter-spacing: 0.6px; }
+  .statvalue { font-size: 24px; font-weight: 850; margin: 7px 0 2px; }
+  .statfoot { font-size: 11px; color: #829ab5; }
+
+  h2 { font-size: 15px; margin: 0 0 13px; }
+  h3 { font-size: 13px; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .divider { height: 1px; background: var(--line); margin: 13px 0; }
+
+  .bar { height: 7px; background: #243a52; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #428fd6, #4bd0a2); transition: width 0.3s ease; }
+
+  .feed { display: grid; gap: 11px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .feeditem { display: flex; gap: 9px; }
+  .dot { width: 7px; height: 7px; background: var(--blue); border-radius: 50%; margin-top: 7px; flex: none; }
+  .dot.purple { background: var(--purple); }
+  .feeditem p { margin: 0; }
+  .feeditem small { color: var(--muted); }
+
+  .field { display: grid; gap: 5px; margin: 11px 0; }
+  .field label { font-size: 12px; color: #b7c8dc; }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px;
+    background: #091727;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: white;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--blue); }
+  .field input[type=range] { padding: 0; accent-color: var(--blue); }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button { font-size: 12px; }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  td, th { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); }
+
+  .tag { font-size: 10px; color: #9ce8d0; background: #143c36; padding: 4px 8px; border-radius: 20px; font-weight: 700; }
+  .tag.gemini { color: #d8c8ff; background: #2e1d59; border: 1px solid #593b9e; }
+  .notice { background: #302819; border: 1px solid #6c592f; color: #f1dba4; border-radius: 9px; padding: 11px; font-size: 12px; }
+  .notice.info { background: #142842; border-color: #2b5485; color: #b9d7fa; }
+  .good { color: var(--green); }
+  .bad { color: var(--red); }
+  .hidden { display: none !important; }
+
+  .chat { height: 540px; display: flex; flex-direction: column; }
+  .chatlog { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 5px 4px 13px; }
+  .bubble { max-width: 90%; padding: 11px 13px; border-radius: 12px; background: #192f49; white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
+  .bubble.user { align-self: flex-end; background: #1e588d; }
+  .bubble.ai { align-self: flex-start; border: 1px solid #28476b; }
+  .chatform { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .chatform input { flex: 1; min-width: 0; background: #091727; border: 1px solid var(--line); color: white; border-radius: 9px; padding: 11px; }
+
+  .chart { height: 130px; display: flex; align-items: end; gap: 8px; padding: 12px 2px 20px; }
+  .chart span { flex: 1; background: linear-gradient(#4b9be8, #204d78); border-radius: 5px 5px 0 0; position: relative; transition: height 0.3s; }
+  .chart span:after { content: attr(data-l); position: absolute; bottom: -19px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--muted); }
+
+  .console-box {
+    background: #060d17;
+    border: 1px solid #22354d;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #8be9fd;
+    max-height: 220px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
+  /* Modal Konfirmasi Custom (Pengganti confirm()) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 9, 18, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-box {
+    background: #101f32;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  }
+
+  .mobile { display: none; }
+  @media(max-width: 950px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .two, .two-eq { grid-template-columns: 1fr; }
+    .three { grid-template-columns: 1fr 1fr; }
+  }
+  @media(max-width: 680px) {
+    .layout { display: block; }
+    .side { position: fixed; left: -255px; top: 0; width: 245px; z-index: 20; transition: .2s; box-shadow: 10px 0 30px #0008; }
+    .side.open { left: 0; }
+    .mobile { display: inline-block; }
+    .top { height: 60px; padding: 0 12px; }
+    .content { padding: 17px 12px; }
+    .pagehead h1 { font-size: 21px; }
+    .topright .pill { display: none; }
+    .stats { gap: 8px; }
+    .statvalue { font-size: 19px; }
+    .card { padding: 13px; }
+    .three { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR NAVIGASI -->
+  <aside class="side" id="side">
+    <div class="brand"><span class="flag"></span>SMART GOVERNMENT<small>PRESIDENT SIMULATOR</small></div>
+    <nav class="nav">
+      <div class="navlabel">KANTOR PRESIDEN</div>
+      <button class="active" data-page="dashboard"><span>▦</span>Dashboard Presiden</button>
+      <button data-page="budget"><span>▤</span>APBN & Keuangan</button>
+      <button data-page="cabinet"><span>♙</span>Kementerian & Kabinet</button>
+      <button class="admin-nav" data-page="admin"><span>⚙</span>Dashboard Admin</button>
+
+      <div class="navlabel">EKONOMI NASIONAL</div>
+      <button data-page="invest"><span>↗</span>Investor & Investasi</button>
+      <button data-page="companies"><span>▥</span>Perusahaan & BUMN</button>
+      <button data-page="stocks"><span>⌁</span>Pasar Saham</button>
+      <button data-page="bank"><span>◈</span>Bank Sentral</button>
+
+      <div class="navlabel">DUNIA & INFORMASI</div>
+      <button data-page="diplomacy"><span>◎</span>Diplomasi & Dagang</button>
+      <button data-page="advisor"><span>✦</span>AI Presidential Advisor</button>
+      <button data-page="news"><span>▧</span>Berita Nasional</button>
+      <button data-page="history"><span>◷</span>Riwayat Pemerintahan</button>
+    </nav>
+  </aside>
+
+  <!-- KONTEN UTAMA -->
+  <main class="main">
+    <header class="top">
+      <div class="row" style="justify-content:flex-start">
+        <button class="secondary mobile" id="menu">☰</button>
+        <div>
+          <b>REPUBLIK NUSANTARA</b>
+          <small id="period">JANUARI 2026 • PERIODE I</small>
+        </div>
+      </div>
+      <div class="topright">
+        <span class="pill">● SIMULASI AKTIF</span>
+        <span class="pill" id="modeBadge">MODE NORMAL</span>
+        <button onclick="nextMonth()">BULAN BERIKUTNYA →</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 1. DASHBOARD PRESIDEN -->
+      <section class="page" id="p-dashboard">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">PRESIDENTIAL CONTROL CENTER</div>
+            <h1>Dashboard Presiden</h1>
+            <p class="sub">Kondisi terkini Republik Nusantara. Setiap keputusan akan memengaruhi indikator negara.</p>
+          </div>
+          <span class="tag">MODEL EKONOMI REALISTIS</span>
+        </div>
+
+        <div class="grid stats">
+          <div class="card"><div class="statlabel">KAS NEGARA / APBN</div><div class="statvalue" id="v-cash">Rp3.000 T</div><div class="statfoot">Saldo kas negara aktif</div></div>
+          <div class="card"><div class="statlabel">PDB NASIONAL</div><div class="statvalue" id="v-gdp">Rp18.500 T</div><div class="statfoot">Produk domestik bruto</div></div>
+          <div class="card"><div class="statlabel">INFLASI</div><div class="statvalue" id="v-inflation">2,80%</div><div class="statfoot">Indeks harga simulasi</div></div>
+          <div class="card"><div class="statlabel">PENGANGGURAN</div><div class="statvalue" id="v-unemployment">5,20%</div><div class="statfoot">Tingkat pengangguran</div></div>
+          <div class="card"><div class="statlabel">INVESTASI TERKUMPUL</div><div class="statvalue" id="v-investment">Rp450 T</div><div class="statfoot">Modal swasta masuk</div></div>
+          <div class="card"><div class="statlabel">UTANG NEGARA</div><div class="statvalue" id="v-debt">Rp1.200 T</div><div class="statfoot">Posisi utang simulasi</div></div>
+          <div class="card"><div class="statlabel">KEPUASAN PUBLIK</div><div class="statvalue" id="v-satisfaction">65,00%</div><div class="bar"><i id="satbar" style="width:65%"></i></div></div>
+          <div class="card"><div class="statlabel">PERUSAHAAN NASIONAL</div><div class="statvalue" id="v-companies">6</div><div class="statfoot">BUMN, swasta, patungan</div></div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Indikator Pertumbuhan Ekonomi</h2>
+            <div class="chart" id="gdpChart">
+              <span style="height:42%" data-l="Jan"></span>
+              <span style="height:52%" data-l="Feb"></span>
+              <span style="height:56%" data-l="Mar"></span>
+              <span style="height:62%" data-l="Apr"></span>
+              <span style="height:68%" data-l="Mei"></span>
+              <span style="height:72%" data-l="Jun"></span>
+              <span style="height:79%" data-l="Jul"></span>
+            </div>
+            <div class="divider"></div>
+            <div class="row"><span class="muted">Pertumbuhan ekonomi baseline</span><b id="growth">5,00%</b></div>
+          </div>
+          <div class="card">
+            <h2>Situasi Nasional Terkini</h2>
+            <div id="dashboardNews" class="feed"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:13px">
+          <h2>Keputusan Cepat Presiden</h2>
+          <div class="actions">
+            <button onclick="showPage('budget')">Atur APBN</button>
+            <button onclick="showPage('invest')">Undang Investor</button>
+            <button onclick="showPage('companies')">Dirikan Perusahaan</button>
+            <button class="purple" onclick="showPage('advisor')">Tanya Gemini AI Advisor</button>
+            <button class="secondary" onclick="showPage('admin')">Panel Admin</button>
+            <button class="gold" onclick="nextMonth()">Jalankan Bulan Berikutnya</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DASHBOARD ADMIN (BARU) -->
+      <section class="page hidden" id="p-admin">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow purple">SYSTEM & GOD-MODE OVERRIDE</div>
+            <h1>Dashboard Admin</h1>
+            <p class="sub">Kontrol penuh parameter simulasi negara secara real-time, pemicu peristiwa instan, manajemen entitas, dan log sistem.</p>
+          </div>
+          <span class="tag gemini">AKSES ADMINISTRATOR</span>
+        </div>
+
+        <div class="grid two-eq">
+          <!-- Editor Parameter Negara Real-Time -->
+          <div class="card admin-card">
+            <h2>Editor Parameter Makroekonomi Real-Time</h2>
+            <div class="grid two-eq" style="gap:10px">
+              <div class="field" style="margin:4px 0">
+                <label>Kas Negara / APBN (Rp T)</label>
+                <input type="number" id="adm-cash" step="10">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>PDB Nasional (Rp T)</label>
+                <input type="number" id="adm-gdp" step="100">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Inflasi (%)</label>
+                <input type="number" id="adm-inflation" step="0.1">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Pengangguran (%)</label>
+                <input type="number" id="adm-unemployment" step="0.1">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Investasi Terkumpul (Rp T)</label>
+                <input type="number" id="adm-investment" step="10">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Utang Negara (Rp T)</label>
+                <input type="number" id="adm-debt" step="50">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Kepuasan Publik (0 - 100%)</label>
+                <input type="number" id="adm-satisfaction" min="0" max="100" step="1">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Tarif Pajak Rata-rata (%)</label>
+                <input type="number" id="adm-tax" min="0" max="50" step="1">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Suku Bunga Acuan (%)</label>
+                <input type="number" id="adm-rate" min="0" max="25" step="0.25">
+              </div>
+              <div class="field" style="margin:4px 0">
+                <label>Indeks Pasar Saham</label>
+                <input type="number" id="adm-stock" step="10">
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="actions">
+              <button class="purple" onclick="applyAdminParams()">Terapkan Perubahan Parameter</button>
+              <button class="secondary" onclick="syncAdminInputs()">Muat Ulang Nilai Saat Ini</button>
+              <button class="danger" onclick="confirmReset()">Reset ke Nilai Default</button>
+            </div>
+          </div>
+
+          <!-- Pemicu Peristiwa / Krisis / Stimulus Instan -->
+          <div class="card admin-card">
+            <h2>Pemicu Peristiwa & Intervensi Instan</h2>
+            <p class="muted" style="font-size:12px;margin-top:0">Jalankan skenario khusus untuk menguji ketahanan ekonomi dan respons kebijakan.</p>
+            
+            <div class="grid two-eq" style="gap:9px;margin-top:10px">
+              <button class="secondary" onclick="triggerEvent('boom')" style="text-align:left;padding:12px">
+                <div class="good" style="font-size:13px">🚀 Ledakan Komoditas Global</div>
+                <small class="muted" style="font-weight:400">+Rp600 T Kas, +Rp1.200 T PDB, +5% Kepuasan</small>
+              </button>
+              <button class="secondary" onclick="triggerEvent('stimulus')" style="text-align:left;padding:12px">
+                <div style="color:#63b3ed;font-size:13px">💉 Suntikan Stimulus Fiskal</div>
+                <small class="muted" style="font-weight:400">+Rp400 T Investasi, -0.8% Pengangguran</small>
+              </button>
+              <button class="secondary" onclick="triggerEvent('recession')" style="text-align:left;padding:12px">
+                <div class="bad" style="font-size:13px">📉 Resesi Ekonomi Global</div>
+                <small class="muted" style="font-weight:400">-Rp900 T PDB, +1.5% Pengangguran, -8% Kepuasan</small>
+              </button>
+              <button class="secondary" onclick="triggerEvent('inflation_shock')" style="text-align:left;padding:12px">
+                <div class="bad" style="font-size:13px">🔥 Krisis Rantai Pasok & Pangan</div>
+                <small class="muted" style="font-weight:400">+3.2% Inflasi, -6% Kepuasan Publik</small>
+              </button>
+              <button class="secondary" onclick="triggerEvent('tech_leap')" style="text-align:left;padding:12px">
+                <div class="good" style="font-size:13px">🤖 Revolusi AI & Industri Digital</div>
+                <small class="muted" style="font-weight:400">+Rp800 T PDB, +450 Poin Indeks Saham</small>
+              </button>
+              <button class="secondary" onclick="triggerEvent('debt_relief')" style="text-align:left;padding:12px">
+                <div class="good" style="font-size:13px">🤝 Restrukturisasi Utang</div>
+                <small class="muted" style="font-weight:400">-Rp500 T Utang Negara, +3% Kepuasan</small>
+              </button>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Broadcast Berita Khusus Admin</h3>
+            <div class="row" style="margin-top:8px">
+              <input id="adm-custom-news" placeholder="Tulis pengumuman darurat atau berita khusus..." style="flex:1;padding:9px;background:#091727;border:1px solid var(--line);border-radius:8px;color:white">
+              <button class="gold" onclick="adminBroadcastNews()">Terbitkan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two-eq" style="margin-top:13px">
+          <!-- Manajemen Perusahaan & BUMN -->
+          <div class="card admin-card">
+            <div class="row">
+              <h2>Manajemen Perusahaan & BUMN</h2>
+              <span class="pill" id="adm-co-count">6 Entitas</span>
+            </div>
+            <div class="tablewrap" style="max-height:240px;overflow-y:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Perusahaan</th>
+                    <th>Sektor</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCompanyTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Log Debug Sistem -->
+          <div class="card admin-card">
+            <div class="row">
+              <h2>Log Debug & Audit Sistem</h2>
+              <button class="secondary" style="padding:5px 10px;font-size:11px" onclick="clearDebugLog()">Bersihkan Log</button>
+            </div>
+            <div class="console-box" id="adminDebugLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. APBN & KEUANGAN -->
+      <section class="page hidden" id="p-budget">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">MINISTRY OF FINANCE</div>
+            <h1>APBN & Keuangan Negara</h1>
+            <p class="sub">Atur pajak, belanja, defisit, dan sumber pembiayaan.</p>
+          </div>
+        </div>
+        <div class="grid stats">
+          <div class="card"><div class="statlabel">SALDO KAS</div><div class="statvalue" id="b-cash">Rp3.000 T</div></div>
+          <div class="card"><div class="statlabel">PENDAPATAN / BULAN</div><div class="statvalue" id="b-revenue">Rp130 T</div></div>
+          <div class="card"><div class="statlabel">BELANJA / BULAN</div><div class="statvalue" id="b-spend">Rp180 T</div></div>
+          <div class="card"><div class="statlabel">SALDO BULANAN</div><div class="statvalue bad" id="b-balance">-Rp50 T</div></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Alokasi APBN Tahunan</h2>
+            <div id="budgetRows"></div>
+            <div class="divider"></div>
+            <div class="row"><b>Total alokasi</b><b>Rp3.000 T</b></div>
+          </div>
+          <div class="card">
+            <h2>Kebijakan Fiskal</h2>
+            <div class="field">
+              <label>Tarif pajak rata-rata: <b id="taxLabel">11%</b></label>
+              <input id="tax" type="range" min="5" max="25" value="11">
+            </div>
+            <div class="field">
+              <label>Belanja tambahan per bulan (Rp T)</label>
+              <input id="extra" type="number" min="0" max="500" value="0">
+            </div>
+            <div class="field">
+              <label>Pembiayaan defisit</label>
+              <select id="finance">
+                <option value="none">Tanpa pembiayaan baru</option>
+                <option value="bond">Obligasi negara</option>
+                <option value="loan">Pinjaman luar negeri</option>
+              </select>
+            </div>
+            <button onclick="applyFiscal()">Terapkan Kebijakan</button>
+            <div class="divider"></div>
+            <div class="notice">Keputusan fiskal berdampak pada kas, utang, permintaan, inflasi, dan kepuasan publik.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. INVESTOR & INVESTASI -->
+      <section class="page hidden" id="p-invest">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">INVESTMENT AUTHORITY</div>
+            <h1>Investor & Investasi</h1>
+            <p class="sub">Tawarkan proyek strategis dan tarik modal domestik maupun asing.</p>
+          </div>
+        </div>
+        <div class="grid stats">
+          <div class="card"><div class="statlabel">TOTAL INVESTASI</div><div class="statvalue" id="i-total">Rp450 T</div></div>
+          <div class="card"><div class="statlabel">PROYEK DITAWARKAN</div><div class="statvalue" id="i-projects">4</div></div>
+          <div class="card"><div class="statlabel">INVESTOR AKTIF</div><div class="statvalue" id="i-count">8</div></div>
+          <div class="card"><div class="statlabel">REALISASI BARU</div><div class="statvalue" id="i-realized">Rp0 T</div></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Tawarkan Proyek</h2>
+            <div class="field">
+              <label>Sektor proyek</label>
+              <select id="projectType">
+                <option>Pabrik kendaraan listrik</option>
+                <option>Kawasan industri terpadu</option>
+                <option>Energi terbarukan</option>
+                <option>Pelabuhan dan logistik</option>
+                <option>Pusat data dan teknologi</option>
+                <option>Pengolahan pangan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Nilai proyek (Rp T)</label>
+              <input id="projectValue" type="number" value="150" min="10">
+            </div>
+            <div class="field">
+              <label>Insentif pajak</label>
+              <select id="incentive">
+                <option>Tanpa insentif</option>
+                <option>5%</option>
+                <option>10%</option>
+                <option>15%</option>
+              </select>
+            </div>
+            <button onclick="offerProject()">Terbitkan Penawaran</button>
+            <div class="divider"></div>
+            <div id="offers" class="feed"></div>
+          </div>
+          <div class="card">
+            <h2>Investor Potensial</h2>
+            <div class="feed">
+              <div class="feeditem"><i class="dot"></i><p><b>Global Capital</b><br><small>Infrastruktur & manufaktur</small></p></div>
+              <div class="feeditem"><i class="dot"></i><p><b>Nusantara Holdings</b><br><small>Energi dan teknologi</small></p></div>
+              <div class="feeditem"><i class="dot"></i><p><b>Pacific Infrastructure</b><br><small>Pelabuhan dan transportasi</small></p></div>
+              <div class="feeditem"><i class="dot"></i><p><b>Green Future Fund</b><br><small>Energi bersih</small></p></div>
+            </div>
+            <div class="divider"></div>
+            <h3>Konfirmasi Investasi</h3>
+            <div class="field">
+              <label>Investor</label>
+              <select id="investor">
+                <option>Global Capital</option>
+                <option>Nusantara Holdings</option>
+                <option>Pacific Infrastructure</option>
+                <option>Green Future Fund</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Modal disepakati (Rp T)</label>
+              <input id="deal" type="number" value="100" min="1">
+            </div>
+            <button onclick="dealInvestment()">Konfirmasi Kesepakatan</button>
+            <p class="muted" style="font-size:12px">Modal investor adalah modal swasta, bukan penerimaan APBN.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PERUSAHAAN & BUMN -->
+      <section class="page hidden" id="p-companies">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">NATIONAL INDUSTRY</div>
+            <h1>Perusahaan & BUMN</h1>
+            <p class="sub">Dirikan badan usaha dan kembangkan industri nasional.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Dirikan Perusahaan</h2>
+            <div class="field">
+              <label>Nama perusahaan</label>
+              <input id="coName" placeholder="Contoh: Nusantara Energi Baru">
+            </div>
+            <div class="field">
+              <label>Sektor</label>
+              <select id="coSector">
+                <option>Energi</option>
+                <option>Teknologi</option>
+                <option>Manufaktur</option>
+                <option>Transportasi</option>
+                <option>Pertambangan</option>
+                <option>Pangan</option>
+                <option>Perbankan</option>
+                <option>Telekomunikasi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Kepemilikan</label>
+              <select id="coOwner">
+                <option>BUMN</option>
+                <option>Swasta</option>
+                <option>Patungan / Joint Venture</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Modal awal (Rp T)</label>
+              <input id="coCapital" type="number" value="50" min="1">
+            </div>
+            <button onclick="createCompany()">Dirikan Perusahaan</button>
+            <p class="muted" style="font-size:12px">Modal BUMN mengurangi kas negara. Modal perusahaan swasta/patungan tidak otomatis berasal dari APBN.</p>
+          </div>
+          <div class="card">
+            <h2>Daftar Perusahaan Nasional</h2>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Nama</th><th>Sektor</th><th>Kepemilikan</th></tr></thead>
+                <tbody id="companyTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PASAR SAHAM -->
+      <section class="page hidden" id="p-stocks">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">NUSANTARA STOCK EXCHANGE</div>
+            <h1>Pasar Saham</h1>
+            <p class="sub">Indeks saham, emiten, dan simulasi IPO.</p>
+          </div>
+          <span class="tag">BURSA SIMULASI</span>
+        </div>
+        <div class="grid stats">
+          <div class="card"><div class="statlabel">INDEKS NUSANTARA</div><div class="statvalue" id="index">7.250,40</div></div>
+          <div class="card"><div class="statlabel">KAPITALISASI PASAR</div><div class="statvalue">Rp6.820 T</div></div>
+          <div class="card"><div class="statlabel">VOLUME HARIAN</div><div class="statvalue">8,4 M</div></div>
+          <div class="card"><div class="statlabel">EMITEN TERCATAT</div><div class="statvalue" id="listed">42</div></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Pergerakan Indeks</h2>
+            <div class="chart">
+              <span style="height:40%" data-l="09"></span>
+              <span style="height:53%" data-l="10"></span>
+              <span style="height:49%" data-l="11"></span>
+              <span style="height:66%" data-l="12"></span>
+              <span style="height:62%" data-l="13"></span>
+              <span style="height:75%" data-l="14"></span>
+              <span style="height:84%" data-l="15"></span>
+            </div>
+            <button class="secondary" onclick="marketMove()">Perbarui Perdagangan</button>
+            <button onclick="ipo()">Simulasikan IPO</button>
+          </div>
+          <div class="card">
+            <h2>Saham Unggulan</h2>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Kode</th><th>Emiten</th><th>Harga</th><th>Perubahan</th></tr></thead>
+                <tbody id="stockRows">
+                  <tr><td>NREN</td><td>Nusantara Energi</td><td>1.250</td><td class="good">+1,2%</td></tr>
+                  <tr><td>GTRN</td><td>Garuda Transport</td><td>980</td><td class="bad">-0,4%</td></tr>
+                  <tr><td>NDIG</td><td>Nusantara Digital</td><td>2.100</td><td class="good">+2,1%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="notice" style="margin-top:13px">Bursa ini simulasi, belum memiliki order book, kliring, kustodian, atau transaksi uang sungguhan.</div>
+      </section>
+
+      <!-- 7. BANK SENTRAL -->
+      <section class="page hidden" id="p-bank">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">CENTRAL BANK</div>
+            <h1>Bank Sentral & Perbankan</h1>
+            <p class="sub">Kendalikan suku bunga dan pantau stabilitas sistem keuangan.</p>
+          </div>
+        </div>
+        <div class="grid stats">
+          <div class="card"><div class="statlabel">SUKU BUNGA ACUAN</div><div class="statvalue" id="rateView">5,75%</div></div>
+          <div class="card"><div class="statlabel">INFLASI</div><div class="statvalue" id="inflView">2,80%</div></div>
+          <div class="card"><div class="statlabel">CADANGAN DEVISA</div><div class="statvalue">US$145 M</div></div>
+          <div class="card"><div class="statlabel">KURS SIMULASI</div><div class="statvalue">Rp15.700</div></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Rapat Kebijakan Moneter</h2>
+            <div class="field">
+              <label>Suku bunga: <b id="rateLabel">5,75%</b></label>
+              <input id="rate" type="range" min="1" max="12" step=".25" value="5.75">
+            </div>
+            <button onclick="setRate()">Tetapkan Suku Bunga</button>
+            <div class="divider"></div>
+            <div class="notice">Bunga tinggi cenderung menahan inflasi tetapi menekan kredit. Bunga rendah mendorong permintaan namun dapat menambah tekanan harga.</div>
+          </div>
+          <div class="card">
+            <h2>Bank Nasional</h2>
+            <div id="banks" class="feed">
+              <div class="feeditem"><i class="dot"></i><p><b>Bank Republik Nusantara</b><br><small>Bank negara • Aktif</small></p></div>
+              <div class="feeditem"><i class="dot"></i><p><b>Bank Pembangunan Nusantara</b><br><small>Bank pembangunan • Aktif</small></p></div>
+              <div class="feeditem"><i class="dot"></i><p><b>Bank Mitra Nasional</b><br><small>Bank swasta • Aktif</small></p></div>
+            </div>
+            <button class="secondary" style="margin-top:10px" onclick="newBank()">Lisensikan Bank Baru</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. KEMENTERIAN & KABINET -->
+      <section class="page hidden" id="p-cabinet">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">PRESIDENTIAL CABINET</div>
+            <h1>Kementerian & Kabinet</h1>
+            <p class="sub">Pantau program prioritas dan evaluasi kinerja kementerian.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kementerian</th>
+                  <th>Program Prioritas</th>
+                  <th>Anggaran</th>
+                  <th>Kinerja</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ministryRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. DIPLOMASI & PERDAGANGAN -->
+      <section class="page hidden" id="p-diplomacy">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">FOREIGN AFFAIRS</div>
+            <h1>Diplomasi & Perdagangan</h1>
+            <p class="sub">Bangun kemitraan internasional dan perluas pasar ekspor.</p>
+          </div>
+        </div>
+        <div class="grid three">
+          <div class="card"><div class="statlabel">EKSPOR TAHUNAN</div><div class="statvalue">US$285 M</div></div>
+          <div class="card"><div class="statlabel">IMPOR TAHUNAN</div><div class="statvalue">US$240 M</div></div>
+          <div class="card"><div class="statlabel">MITRA DAGANG</div><div class="statvalue" id="partners">18</div></div>
+        </div>
+        <div class="grid two" style="margin-top:13px">
+          <div class="card">
+            <h2>Ajukan Perundingan</h2>
+            <div class="field">
+              <label>Negara mitra simulasi</label>
+              <select id="partner">
+                <option>Federasi Arkapura</option>
+                <option>Republik Samudraya</option>
+                <option>Kerajaan Altania</option>
+                <option>Persatuan Timur Raya</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Agenda kerja sama</label>
+              <select id="agreement">
+                <option>Perjanjian perdagangan bebas</option>
+                <option>Investasi industri</option>
+                <option>Transfer teknologi</option>
+                <option>Kerja sama energi</option>
+                <option>Pengembangan pelabuhan</option>
+              </select>
+            </div>
+            <button onclick="diplomacy()">Ajukan Perundingan</button>
+          </div>
+          <div class="card">
+            <h2>Perjanjian dan Negosiasi</h2>
+            <div id="agreements" class="feed">
+              <div class="feeditem"><i class="dot"></i><p><b>Kesepakatan dagang regional</b><br><small>Kerja sama awal</small></p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. AI PRESIDENTIAL ADVISOR (GOOGLE GEMINI AI) -->
+      <section class="page hidden" id="p-advisor">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow purple">GOOGLE GEMINI INTELLIGENCE</div>
+            <h1>AI Presidential Advisor</h1>
+            <p class="sub">Penasihat strategis berbasis Google Gemini AI yang membaca indikator Republik Nusantara secara real-time.</p>
+          </div>
+          <span class="tag gemini">GEMINI AI POWERED</span>
+        </div>
+
+        <div class="grid two">
+          <div class="card chat">
+            <div class="row">
+              <h2>Konsultasi Kebijakan dengan Gemini AI</h2>
+              <span class="tag gemini" id="aiStatus">SIAP • GEMINI AI</span>
+            </div>
+            <div class="chatlog" id="chatlog">
+              <div class="bubble ai">Selamat datang, Presiden. Saya adalah Penasihat Strategis Republik Nusantara yang didukung oleh Google Gemini AI. Saya membaca indikator APBN, PDB, inflasi, suku bunga, dan pasar secara langsung. Kebijakan apa yang ingin Anda analisis hari ini?</div>
+            </div>
+            <form class="chatform" id="chatForm">
+              <input id="chatInput" placeholder="Contoh: Analisis risiko inflasi saat ini dan langkah moneter terbaik..." autocomplete="off">
+              <button type="submit" id="chatSubmitBtn" class="purple">Kirim ke Gemini</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Konfigurasi Google Gemini API</h2>
+            <div class="field">
+              <label>Google Gemini API Key (Opsional jika berjalan di lingkungan terintegrasi)</label>
+              <div class="row">
+                <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (Kosongkan untuk kunci bawaan/lokal)">
+                <button class="secondary" type="button" onclick="saveGeminiKey()">Simpan</button>
+              </div>
+            </div>
+            <p class="muted" style="font-size:12px;margin-top:4px">
+              Aplikasi ini memanggil <b>Google Gemini API (gemini-3-flash-preview)</b> secara langsung dari browser tanpa memerlukan server tambahan. Jika tidak ada koneksi internet atau API Key belum diisi di luar lingkungan terintegrasi, sistem otomatis beralih ke <b>Mode Penasihat Lokal Cerdas</b>.
+            </p>
+
+            <div class="divider"></div>
+            <h2>Kondisi Negara yang Dibaca Gemini AI</h2>
+            <div id="aiContext" class="feed" style="max-height:220px"></div>
+            
+            <div class="divider"></div>
+            <h3>Pertanyaan Cepat untuk Gemini</h3>
+            <div class="actions" style="margin-top:8px">
+              <button class="secondary" type="button" onclick="quickAsk('Evaluasi kesehatan APBN dan utang negara kita saat ini.')">Evaluasi APBN</button>
+              <button class="secondary" type="button" onclick="quickAsk('Bagaimana strategi terbaik menekan pengangguran tanpa memicu inflasi?')">Strategi Kerja</button>
+              <button class="secondary" type="button" onclick="quickAsk('Berikan rekomendasi sektor investasi prioritas untuk mendongkrak PDB.')">Prioritas Investasi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. BERITA NASIONAL -->
+      <section class="page hidden" id="p-news">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">NATIONAL NEWSROOM</div>
+            <h1>Berita Nasional</h1>
+            <p class="sub">Berita terbentuk dari keputusan dan perkembangan dalam simulasi.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div id="newsFeed" class="feed" style="max-height:550px"></div>
+        </div>
+      </section>
+
+      <!-- 12. RIWAYAT PEMERINTAHAN -->
+      <section class="page hidden" id="p-history">
+        <div class="pagehead">
+          <div>
+            <div class="eyebrow">GOVERNMENT ARCHIVE</div>
+            <h1>Riwayat Pemerintahan</h1>
+            <p class="sub">Catatan kebijakan dan perkembangan negara.</p>
+          </div>
+          <button class="secondary" onclick="exportSave()">Ekspor JSON</button>
+        </div>
+        <div class="card">
+          <div id="historyFeed" class="feed" style="max-height:480px"></div>
+          <div class="divider"></div>
+          <div class="actions">
+            <button class="secondary" onclick="saveGame()">Simpan permainan</button>
+            <button class="secondary" onclick="loadGame()">Muat permainan</button>
+            <button class="danger" onclick="confirmReset()">Reset simulasi</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL KONFIRMASI CUSTOM -->
+<div id="confirmModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h2 id="modalTitle">Konfirmasi Tindakan</h2>
+    <p id="modalDesc" class="muted" style="margin-bottom:18px">Apakah Anda yakin ingin melanjutkan?</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="secondary" onclick="closeModal()">Batal</button>
+      <button class="danger" id="modalConfirmBtn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // State Default Simulasi
+  const DEFAULT_STATE = {
+    month: 0,
+    year: 2026,
+    cash: 3000,
+    gdp: 18500,
+    inflation: 2.8,
+    unemployment: 5.2,
+    investment: 450,
+    debt: 1200,
+    satisfaction: 65,
+    companies: 6,
+    tax: 11,
+    rate: 5.75,
+    extra: 0,
+    revenue: 130,
+    spending: 180,
+    stock: 7250.4,
+    listed: 42,
+    investors: 8,
+    projects: 4,
+    realized: 0,
+    partners: 18,
+    companyList: [
+      ["Nusantara Energi", "Energi", "BUMN"],
+      ["Garuda Transportasi", "Transportasi", "BUMN"],
+      ["Nusantara Digital", "Teknologi", "Swasta"],
+      ["Bank Republik Nusantara", "Perbankan", "BUMN"],
+      ["Industri Pangan Nasional", "Pangan", "BUMN"],
+      ["Nusantara Telekom", "Telekomunikasi", "Patungan"]
+    ],
+    ministries: [
+      { name: "Kementerian Keuangan", program: "Reformasi Perpajakan & APBN", budget: 350, perf: 84 },
+      { name: "Kementerian PUPR & Infrastruktur", program: "Konektivitas Tol & Pelabuhan", budget: 650, perf: 79 },
+      { name: "Kementerian Pendidikan & Riset", program: "Vokasi Digital & Beasiswa", budget: 450, perf: 82 },
+      { name: "Kementerian Kesehatan", program: "Layanan Primer & Rumah Sakit", budget: 300, perf: 77 },
+      { name: "Kementerian Energi & Industri", program: "Hilirisasi & Transisi Hijau", budget: 350, perf: 80 },
+      { name: "Kementerian Pertahanan", program: "Modernisasi Alutsista", budget: 250, perf: 85 }
+    ],
+    news: [
+      "Pemerintahan Republik Nusantara dimulai dengan APBN Rp3.000 triliun.",
+      "Bank Sentral menetapkan suku bunga acuan awal 5,75%.",
+      "Pemerintah membuka agenda investasi strategis nasional."
+    ],
+    history: [
+      "Januari 2026 — Pelantikan Presiden dan awal pemerintahan Republik Nusantara."
+    ]
+  };
+
+  let S = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let offers = [];
+  let debugLogs = [];
+  let userGeminiApiKey = localStorage.getItem("nusantara_gemini_key") || "";
+
+  const M = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  const fmt = n => "Rp" + Math.round(n).toLocaleString("id-ID") + " T";
+  const pct = n => Number(n).toFixed(2).replace(".", ",") + "%";
+
+  function safe(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function sysLog(msg) {
+    const now = new Date().toLocaleTimeString("id-ID");
+    debugLogs.unshift(`[${now}] ${msg}`);
+    debugLogs = debugLogs.slice(0, 60);
+    const box = document.getElementById("adminDebugLog");
+    if (box) {
+      box.innerHTML = debugLogs.map(l => `<div>${safe(l)}</div>`).join("");
+    }
+  }
+
+  function showPage(p) {
+    document.querySelectorAll(".page").forEach(x => x.classList.add("hidden"));
+    const target = document.getElementById("p-" + p);
+    if (target) target.classList.remove("hidden");
+    document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+    document.getElementById("side").classList.remove("open");
+
+    if (p === "advisor") renderAI();
+    if (p === "news") renderNews();
+    if (p === "history") renderHistory();
+    if (p === "admin") syncAdminInputs();
+    if (p === "cabinet") renderMinistries();
+  }
+
+  document.querySelectorAll(".nav button").forEach(b => b.onclick = () => showPage(b.dataset.page));
+  document.getElementById("menu").onclick = () => document.getElementById("side").classList.toggle("open");
+
+  function eventLog(msg) {
+    S.history.unshift(`${M[S.month]} ${S.year} — ${msg}`);
+    S.news.unshift(msg);
+    S.news = S.news.slice(0, 35);
+    sysLog("EVENT: " + msg);
+    render();
+  }
+
+  function render() {
+    S.companies = S.companyList.length;
+    const map = {
+      cash: fmt(S.cash),
+      gdp: fmt(S.gdp),
+      inflation: pct(S.inflation),
+      unemployment: pct(S.unemployment),
+      investment: fmt(S.investment),
+      debt: fmt(S.debt),
+      satisfaction: pct(S.satisfaction),
+      companies: S.companies
+    };
+    Object.entries(map).forEach(([k, v]) => {
+      const el = document.getElementById("v-" + k);
+      if (el) el.textContent = v;
+    });
+
+    document.getElementById("satbar").style.width = Math.max(0, Math.min(100, S.satisfaction)) + "%";
+    document.getElementById("period").textContent = M[S.month].toUpperCase() + " " + S.year + " • PERIODE I";
+
+    // APBN
+    S.revenue = Math.max(20, 130 + (S.tax - 11) * 8 + Math.round((S.gdp - 18500) * 0.005));
+    S.spending = 180 + S.extra;
+    document.getElementById("b-cash").textContent = fmt(S.cash);
+    document.getElementById("b-revenue").textContent = fmt(S.revenue);
+    document.getElementById("b-spend").textContent = fmt(S.spending);
+    const bal = S.revenue - S.spending;
+    const bBalEl = document.getElementById("b-balance");
+    bBalEl.textContent = (bal >= 0 ? "+" : "") + fmt(bal);
+    bBalEl.className = "statvalue " + (bal >= 0 ? "good" : "bad");
+
+    // Investasi & Saham & Moneter
+    document.getElementById("i-total").textContent = fmt(S.investment);
+    document.getElementById("i-projects").textContent = S.projects;
+    document.getElementById("i-count").textContent = S.investors;
+    document.getElementById("i-realized").textContent = fmt(S.realized);
+    document.getElementById("index").textContent = S.stock.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById("listed").textContent = S.listed;
+    document.getElementById("rateView").textContent = pct(S.rate);
+    document.getElementById("rateLabel").textContent = pct(S.rate);
+    document.getElementById("inflView").textContent = pct(S.inflation);
+    document.getElementById("partners").textContent = S.partners;
+    document.getElementById("tax").value = S.tax;
+    document.getElementById("taxLabel").textContent = S.tax + "%";
+    document.getElementById("rate").value = S.rate;
+
+    // Baseline Growth Calculation
+    const estGrowth = (4.5 + (S.investment / 1000) - (S.inflation * 0.15) - ((S.rate - 5) * 0.12)).toFixed(2).replace(".", ",") + "%";
+    document.getElementById("growth").textContent = estGrowth;
+
+    renderBudget();
+    renderCompanies();
+    renderMinistries();
+    renderNews();
+    renderHistory();
+    renderAI();
+  }
+
+  function renderBudget() {
+    const names = ["Pendidikan", "Kesehatan", "Infrastruktur", "Pertahanan", "Perlindungan sosial", "Energi & industri", "Lainnya"];
+    const v = [450, 300, 650, 250, 300, 350, 700];
+    document.getElementById("budgetRows").innerHTML = names.map((n, i) => `
+      <div style="margin:12px 0">
+        <div class="row"><span>${n}</span><b>${fmt(v[i])}</b></div>
+        <div class="bar"><i style="width:${(v[i] / 3000) * 100}%"></i></div>
+      </div>
+    `).join("");
+  }
+
+  function renderCompanies() {
+    document.getElementById("companyTable").innerHTML = S.companyList.map(c => `
+      <tr>
+        <td>${safe(c[0])}</td>
+        <td>${safe(c[1])}</td>
+        <td>${safe(c[2])}</td>
+      </tr>
+    `).join("");
+
+    // Render juga di tabel Admin
+    const admTable = document.getElementById("adminCompanyTable");
+    const admCount = document.getElementById("adm-co-count");
+    if (admCount) admCount.textContent = S.companyList.length + " Entitas";
+    if (admTable) {
+      admTable.innerHTML = S.companyList.map((c, idx) => `
+        <tr>
+          <td><b>${safe(c[0])}</b></td>
+          <td>${safe(c[1])}</td>
+          <td>${safe(c[2])}</td>
+          <td><button class="danger" style="padding:4px 8px;font-size:11px" onclick="adminRemoveCompany(${idx})">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+  }
+
+  function renderMinistries() {
+    const tbody = document.getElementById("ministryRows");
+    if (!tbody) return;
+    tbody.innerHTML = S.ministries.map((m, idx) => `
+      <tr>
+        <td><b>${safe(m.name)}</b></td>
+        <td>${safe(m.program)}</td>
+        <td>${fmt(m.budget)}</td>
+        <td><span class="${m.perf >= 80 ? 'good' : 'muted'}"><b>${m.perf}%</b></span></td>
+        <td>
+          <button class="secondary" style="padding:5px 9px;font-size:11px" onclick="evalMinistry(${idx})">Evaluasi & Dorong</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function evalMinistry(idx) {
+    const m = S.ministries[idx];
+    if (!m) return;
+    m.perf = Math.min(100, m.perf + 3);
+    S.satisfaction = Math.min(100, S.satisfaction + 0.5);
+    eventLog(`Presiden mengevaluasi ${m.name}; kinerja meningkat menjadi ${m.perf}%.`);
+    toast(`Kinerja ${m.name} meningkat.`);
+  }
+
+  function renderNews() {
+    document.getElementById("newsFeed").innerHTML = S.news.map(n => `
+      <div class="feeditem"><i class="dot"></i><p>${safe(n)}<br><small>${M[S.month]} ${S.year} • Berita simulasi</small></p></div>
+    `).join("");
+    document.getElementById("dashboardNews").innerHTML = S.news.slice(0, 4).map(n => `
+      <div class="feeditem"><i class="dot"></i><p>${safe(n)}</p></div>
+    `).join("");
+  }
+
+  function renderHistory() {
+    document.getElementById("historyFeed").innerHTML = S.history.map(n => `
+      <div class="feeditem"><i class="dot"></i><p>${safe(n)}</p></div>
+    `).join("");
+  }
+
+  function renderAI() {
+    const data = [
+      ["Periode", `${M[S.month]} ${S.year}`],
+      ["Kas negara", fmt(S.cash)],
+      ["PDB Nasional", fmt(S.gdp)],
+      ["Inflasi", pct(S.inflation)],
+      ["Pengangguran", pct(S.unemployment)],
+      ["Investasi", fmt(S.investment)],
+      ["Utang negara", fmt(S.debt)],
+      ["Kepuasan publik", pct(S.satisfaction)],
+      ["Suku bunga", pct(S.rate)],
+      ["Tarif pajak", S.tax + "%"]
+    ];
+    document.getElementById("aiContext").innerHTML = data.map(x => `
+      <div class="row"><span class="muted">${x[0]}</span><b>${x[1]}</b></div>
+    `).join("<div class='divider' style='margin:7px 0'></div>");
+
+    const keyInput = document.getElementById("geminiApiKeyInput");
+    if (keyInput && !keyInput.value && userGeminiApiKey) {
+      keyInput.value = userGeminiApiKey;
+    }
+  }
+
+  // Siklus Bulanan
+  function nextMonth() {
+    const rev = S.revenue;
+    const sp = S.spending;
+    const b = rev - sp;
+    S.cash += b;
+    if (S.cash < 0) {
+      S.debt += -S.cash;
+      S.cash = 0;
+      S.satisfaction = Math.max(0, S.satisfaction - 2);
+    }
+    S.gdp *= 1.004 + (S.investment / 120000);
+    S.inflation = Math.max(0.2, Math.min(35, S.inflation + (S.rate < 4.5 ? 0.14 : S.rate > 7.5 ? -0.15 : 0.02) + (S.extra > 100 ? 0.08 : 0)));
+    S.unemployment = Math.max(1.8, S.unemployment - (S.investment > 500 ? 0.05 : 0.015));
+    S.satisfaction = Math.max(0, Math.min(100, S.satisfaction + (b >= 0 ? 0.25 : -0.4)));
+    S.stock *= 1 + (Math.random() - 0.46) * 0.025;
+    S.month++;
+    if (S.month === 12) {
+      S.month = 0;
+      S.year++;
+    }
+    eventLog(`Siklus bulanan selesai. Penerimaan ${fmt(rev)}, belanja ${fmt(sp)}, saldo ${fmt(b)}. Inflasi ${pct(S.inflation)}.`);
+    toast("Bulan pemerintahan berhasil dimajukan.");
+  }
+
+  // Kebijakan Fiskal & Moneter
+  function applyFiscal() {
+    S.tax = +document.getElementById("tax").value;
+    S.extra = +document.getElementById("extra").value || 0;
+    const f = document.getElementById("finance").value;
+    if (f !== "none" && S.extra > 0) {
+      const amount = S.extra * 3;
+      S.debt += amount;
+      S.cash += amount;
+    }
+    eventLog(`Presiden menetapkan pajak ${S.tax}% dan belanja tambahan ${fmt(S.extra)} per bulan.`);
+    toast("Kebijakan fiskal diterapkan.");
+  }
+
+  document.getElementById("tax").oninput = e => document.getElementById("taxLabel").textContent = e.target.value + "%";
+  document.getElementById("rate").oninput = e => document.getElementById("rateLabel").textContent = pct(+e.target.value);
+
+  function setRate() {
+    S.rate = +document.getElementById("rate").value;
+    eventLog(`Bank Sentral menetapkan suku bunga acuan ${pct(S.rate)}.`);
+    toast("Suku bunga acuan diperbarui.");
+  }
+
+  // Investasi & Perusahaan
+  function offerProject() {
+    const n = document.getElementById("projectType").value;
+    const v = +document.getElementById("projectValue").value;
+    if (v < 10) return toast("Nilai minimal Rp10 triliun.");
+    S.projects++;
+    offers.unshift({ n, v, inc: document.getElementById("incentive").value });
+    document.getElementById("offers").innerHTML = offers.map(o => `
+      <div class="feeditem"><i class="dot"></i><p><b>${safe(o.n)}</b><br><small>${fmt(o.v)} • Insentif ${safe(o.inc)} • Menunggu investor</small></p></div>
+    `).join("");
+    eventLog(`Pemerintah menawarkan proyek ${n} senilai ${fmt(v)} kepada investor.`);
+    toast("Penawaran proyek diterbitkan.");
+  }
+
+  function dealInvestment() {
+    const a = +document.getElementById("deal").value;
+    if (a <= 0) return toast("Masukkan nilai investasi.");
+    S.investment += a;
+    S.realized += a;
+    S.investors++;
+    S.gdp += a * 0.18;
+    S.unemployment = Math.max(1.8, S.unemployment - a / 10000);
+    eventLog(`${document.getElementById("investor").value} menyepakati investasi ${fmt(a)}. Modal swasta masuk ke sektor riil.`);
+    toast("Kesepakatan investasi berhasil dikonfirmasi.");
+  }
+
+  function createCompany() {
+    const n = document.getElementById("coName").value.trim();
+    const sec = document.getElementById("coSector").value;
+    const own = document.getElementById("coOwner").value;
+    const a = +document.getElementById("coCapital").value;
+    if (!n || a <= 0) return toast("Lengkapi nama dan modal.");
+    if (own === "BUMN" && S.cash < a) return toast("Kas negara tidak cukup untuk modal BUMN.");
+    if (own === "BUMN") S.cash -= a;
+    S.companyList.unshift([n, sec, own]);
+    eventLog(`${n} didirikan pada sektor ${sec} sebagai ${own}, modal ${fmt(a)}.`);
+    document.getElementById("coName").value = "";
+    toast("Perusahaan baru berhasil didirikan.");
+  }
+
+  function marketMove() {
+    S.stock *= 1 + (Math.random() - 0.45) * 0.03;
+    eventLog("Perdagangan Bursa Nusantara diperbarui dalam simulasi.");
+    toast("Indeks saham diperbarui.");
+  }
+
+  function ipo() {
+    S.listed++;
+    S.stock *= 1.008;
+    eventLog("IPO emiten baru disimulasikan di Bursa Nusantara.");
+    toast("IPO baru berhasil disimulasikan.");
+  }
+
+  function newBank() {
+    const el = document.getElementById("banks");
+    const d = document.createElement("div");
+    d.className = "feeditem";
+    d.innerHTML = '<i class="dot"></i><p><b>Bank Nusantara Baru</b><br><small>Bank berlisensi • Aktif dalam simulasi</small></p>';
+    el.appendChild(d);
+    eventLog("Bank baru memperoleh lisensi dalam simulasi.");
+    toast("Lisensi bank baru diterbitkan.");
+  }
+
+  function diplomacy() {
+    const p = document.getElementById("partner").value;
+    const a = document.getElementById("agreement").value;
+    const el = document.getElementById("agreements");
+    const d = document.createElement("div");
+    d.className = "feeditem";
+    d.innerHTML = `<i class="dot"></i><p><b>${safe(a)}</b><br><small>${safe(p)} • Menunggu ratifikasi</small></p>`;
+    el.prepend(d);
+    S.partners++;
+    eventLog(`Presiden mengajukan ${a} kepada ${p}.`);
+    toast("Perundingan diplomatik diajukan.");
+  }
+
+  // ==========================================
+  // FITUR DASHBOARD ADMIN
+  // ==========================================
+  function syncAdminInputs() {
+    document.getElementById("adm-cash").value = Math.round(S.cash);
+    document.getElementById("adm-gdp").value = Math.round(S.gdp);
+    document.getElementById("adm-inflation").value = Number(S.inflation).toFixed(2);
+    document.getElementById("adm-unemployment").value = Number(S.unemployment).toFixed(2);
+    document.getElementById("adm-investment").value = Math.round(S.investment);
+    document.getElementById("adm-debt").value = Math.round(S.debt);
+    document.getElementById("adm-satisfaction").value = Math.round(S.satisfaction);
+    document.getElementById("adm-tax").value = S.tax;
+    document.getElementById("adm-rate").value = S.rate;
+    document.getElementById("adm-stock").value = Number(S.stock).toFixed(2);
+    renderCompanies();
+    sysLog("ADMIN: Sinkronisasi parameter dashboard admin.");
+  }
+
+  function applyAdminParams() {
+    S.cash = Math.max(0, parseFloat(document.getElementById("adm-cash").value) || 0);
+    S.gdp = Math.max(100, parseFloat(document.getElementById("adm-gdp").value) || 18500);
+    S.inflation = Math.max(0, parseFloat(document.getElementById("adm-inflation").value) || 0);
+    S.unemployment = Math.max(0, parseFloat(document.getElementById("adm-unemployment").value) || 0);
+    S.investment = Math.max(0, parseFloat(document.getElementById("adm-investment").value) || 0);
+    S.debt = Math.max(0, parseFloat(document.getElementById("adm-debt").value) || 0);
+    S.satisfaction = Math.max(0, Math.min(100, parseFloat(document.getElementById("adm-satisfaction").value) || 0));
+    S.tax = Math.max(0, Math.min(50, parseFloat(document.getElementById("adm-tax").value) || 11));
+    S.rate = Math.max(0, Math.min(25, parseFloat(document.getElementById("adm-rate").value) || 5.75));
+    S.stock = Math.max(100, parseFloat(document.getElementById("adm-stock").value) || 7250.4);
+
+    document.getElementById("modeBadge").textContent = "MODE ADMIN OVERRIDE";
+    sysLog(`ADMIN OVERRIDE: Kas=${fmt(S.cash)}, PDB=${fmt(S.gdp)}, Inflasi=${pct(S.inflation)}, Kepuasan=${pct(S.satisfaction)}`);
+    eventLog("Administrator memperbarui parameter indikator makroekonomi negara secara langsung.");
+    toast("Parameter negara berhasil diperbarui oleh Admin.");
+  }
+
+  function triggerEvent(type) {
+    if (type === "boom") {
+      S.cash += 600;
+      S.gdp += 1200;
+      S.satisfaction = Math.min(100, S.satisfaction + 5);
+      eventLog("[PERISTIWA KHUSUS] Ledakan harga komoditas ekspor meningkatkan kas negara Rp600 T dan PDB Rp1.200 T.");
+    } else if (type === "stimulus") {
+      S.investment += 400;
+      S.unemployment = Math.max(1.5, S.unemployment - 0.8);
+      S.gdp += 350;
+      eventLog("[PERISTIWA KHUSUS] Paket stimulus investasi besar-besaran menyerap tenaga kerja dan menekan pengangguran.");
+    } else if (type === "recession") {
+      S.gdp = Math.max(5000, S.gdp - 900);
+      S.unemployment += 1.5;
+      S.satisfaction = Math.max(0, S.satisfaction - 8);
+      S.stock *= 0.92;
+      eventLog("[KRISIS] Perlambatan ekonomi global menekan ekspor, PDB terkoreksi dan pengangguran meningkat.");
+    } else if (type === "inflation_shock") {
+      S.inflation += 3.2;
+      S.satisfaction = Math.max(0, S.satisfaction - 6);
+      eventLog("[KRISIS] Gangguan rantai pasok global memicu lonjakan inflasi pangan dan energi.");
+    } else if (type === "tech_leap") {
+      S.gdp += 800;
+      S.stock += 450;
+      S.investment += 250;
+      eventLog("[TEROBOSAN] Akselerasi adopsi AI dan industri digital mendorong lonjakan indeks bursa dan PDB.");
+    } else if (type === "debt_relief") {
+      S.debt = Math.max(0, S.debt - 500);
+      S.satisfaction = Math.min(100, S.satisfaction + 3);
+      eventLog("[KEBIJAKAN] Kesepakatan restrukturisasi memangkas beban utang negara sebesar Rp500 T.");
+    }
+    syncAdminInputs();
+    toast("Skenario peristiwa berhasil dijalankan!");
+  }
+
+  function adminBroadcastNews() {
+    const inp = document.getElementById("adm-custom-news");
+    const txt = inp.value.trim();
+    if (!txt) return toast("Tulis isi pengumuman terlebih dahulu.");
+    inp.value = "";
+    eventLog("[PENGUMUMAN ISTANA] " + txt);
+    toast("Pengumuman khusus diterbitkan.");
+  }
+
+  function adminRemoveCompany(idx) {
+    const removed = S.companyList.splice(idx, 1)[0];
+    if (removed) {
+      sysLog(`ADMIN: Menghapus entitas ${removed[0]} (${removed[2]})`);
+      eventLog(`Entitas usaha ${removed[0]} dihapus dari daftar perusahaan nasional oleh Administrator.`);
+      toast(`${removed[0]} dihapus.`);
+    }
+  }
+
+  function clearDebugLog() {
+    debugLogs = [];
+    document.getElementById("adminDebugLog").innerHTML = "";
+    sysLog("Log sistem dibersihkan.");
+  }
+
+  // ==========================================
+  // INTEGRASI GOOGLE GEMINI AI ADVISOR
+  // ==========================================
+  function saveGeminiKey() {
+    const val = document.getElementById("geminiApiKeyInput").value.trim();
+    userGeminiApiKey = val;
+    if (val) {
+      localStorage.setItem("nusantara_gemini_key", val);
+      toast("API Key Google Gemini disimpan di browser.");
+      sysLog("GEMINI: API Key kustom diperbarui.");
+    } else {
+      localStorage.removeItem("nusantara_gemini_key");
+      toast("API Key kustom dihapus. Menggunakan kunci bawaan / mode lokal.");
+      sysLog("GEMINI: API Key kustom dihapus.");
+    }
+  }
+
+  function quickAsk(question) {
+    document.getElementById("chatInput").value = question;
+    document.getElementById("chatForm").dispatchEvent(new Event("submit"));
+  }
+
+  function localFallbackAI(q) {
+    const x = q.toLowerCase();
+    if (/apbn|anggaran|pajak|fiskal/.test(x)) {
+      return `ANALISIS FISKAL (MODE PENASIHAT LOKAL)\n• Kas Negara: ${fmt(S.cash)} | Pendapatan Bulanan: ${fmt(S.revenue)} | Belanja: ${fmt(S.spending)}\n• Selisih Bulanan: ${fmt(S.revenue - S.spending)}\n\nRekomendasi: Jaga defisit bulanan agar tidak menggerus cadangan kas secara drastis. Optimalkan rasio pajak (${S.tax}%) tanpa membebani daya beli rumah tangga.`;
+    }
+    if (/inflasi|bunga|moneter|bank/.test(x)) {
+      return `ANALISIS MONETER (MODE PENASIHAT LOKAL)\n• Inflasi Saat Ini: ${pct(S.inflation)} | Suku Bunga Acuan: ${pct(S.rate)}\n\nRekomendasi: Jika inflasi di atas 4%, pertimbangkan kenaikan suku bunga bertahap sebesar 25-50 bps untuk meredam tekanan harga. Jika inflasi rendah, suku bunga moderat dapat mendorong ekspansi kredit.`;
+    }
+    if (/invest|investor|pabrik|industri|pdb|kerja|pengangguran/.test(x)) {
+      return `ANALISIS PERTUMBUHAN & INVESTASI (MODE PENASIHAT LOKAL)\n• PDB Nasional: ${fmt(S.gdp)} | Investasi Terkumpul: ${fmt(S.investment)} | Pengangguran: ${pct(S.unemployment)}\n\nRekomendasi: Percepat realisasi proyek strategis padat karya dan berikan kepastian insentif fiskal terukur untuk menarik modal swasta.`;
+    }
+    return `BRIEFING PRESIDEN (MODE PENASIHAT LOKAL)\n• Kondisi Makro: PDB ${fmt(S.gdp)}, Kas ${fmt(S.cash)}, Inflasi ${pct(S.inflation)}, Pengangguran ${pct(S.unemployment)}, Kepuasan Publik ${pct(S.satisfaction)}.\n\nSaran Strategis: Seimbangkan stimulus pertumbuhan dengan disiplin fiskal dan stabilitas harga.\n\n(Catatan: Masukkan Google Gemini API Key di panel sebelah kanan untuk mendapatkan analisis mendalam langsung dari model Gemini AI.)`;
+  }
+
+  function addBubble(t, who) {
+    const d = document.createElement("div");
+    d.className = "bubble " + who;
+    d.textContent = t;
+    const l = document.getElementById("chatlog");
+    l.appendChild(d);
+    l.scrollTop = l.scrollHeight;
+  }
+
+  // Fungsi pemanggilan Google Gemini API dengan exponential backoff
+  async function callGeminiAPI(userPrompt) {
+    const apiKey = userGeminiApiKey || "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    const systemPrompt = `Anda adalah Penasihat Strategis Utama Presiden Republik Nusantara dalam simulasi pemerintahan 'SMART GOVERNMENT'. 
+Gunakan bahasa Indonesia yang formal, tajam, analitis, dan solutif layaknya penasihat ekonomi & kebijakan publik tingkat tinggi.
+Selalu rujuk data indikator negara saat ini dalam analisis Anda. Berikan poin-poin rekomendasi konkret yang bisa langsung diambil Presiden di dalam game (seperti mengatur pajak, suku bunga, belanja APBN, menarik investor, atau mendirikan BUMN). Jangan gunakan format markdown yang terlalu rumit agar mudah dibaca di jendela obrolan.`;
+
+    const stateSummary = `DATA INDIKATOR REPUBLIK NUSANTARA SAAT INI (${M[S.month]} ${S.year}):
+- Kas Negara / APBN: ${fmt(S.cash)}
+- Pendapatan Bulanan: ${fmt(S.revenue)} | Belanja Bulanan: ${fmt(S.spending)}
+- PDB Nasional: ${fmt(S.gdp)}
+- Inflasi: ${pct(S.inflation)}
+- Tingkat Pengangguran: ${pct(S.unemployment)}
+- Investasi Terkumpul: ${fmt(S.investment)}
+- Utang Negara: ${fmt(S.debt)}
+- Kepuasan Publik: ${pct(S.satisfaction)}
+- Tarif Pajak Rata-rata: ${S.tax}%
+- Suku Bunga Acuan Bank Sentral: ${pct(S.rate)}
+- Indeks Pasar Saham: ${S.stock.toFixed(2)}
+- Jumlah Perusahaan Nasional: ${S.companyList.length} entitas`;
+
+    const payload = {
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: `${stateSummary}\n\nPERTANYAAN PRESIDEN:\n${userPrompt}` }]
+        }
+      ],
+      systemInstruction: {
+        parts: [{ text: systemPrompt }]
+      }
+    };
+
+    const delays = [1000, 2000, 4000];
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          if (response.status === 429 && attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+            continue;
+          }
+          throw new Error("HTTP_" + response.status);
+        }
+
+        const result = await response.json();
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!replyText) throw new Error("EMPTY_RESPONSE");
+        return replyText;
+      } catch (err) {
+        if (attempt === delays.length) throw err;
+        await new Promise(res => setTimeout(res, delays[attempt]));
+      }
+    }
+  }
+
+  document.getElementById("chatForm").onsubmit = async e => {
+    e.preventDefault();
+    const inp = document.getElementById("chatInput");
+    const btn = document.getElementById("chatSubmitBtn");
+    const q = inp.value.trim();
+    if (!q) return;
+
+    inp.value = "";
+    inp.disabled = true;
+    btn.disabled = true;
+    addBubble(q, "user");
+
+    const status = document.getElementById("aiStatus");
+    status.textContent = "GEMINI BERPIKIR…";
+    sysLog(`GEMINI REQUEST: "${q.slice(0, 40)}..."`);
+
+    try {
+      const reply = await callGeminiAPI(q);
+      addBubble(reply, "ai");
+      status.textContent = "TERHUBUNG • GEMINI AI";
+      sysLog("GEMINI RESPONSE: Berhasil diterima.");
+    } catch (err) {
+      sysLog(`GEMINI FALLBACK (${err.message}): Beralih ke penasihat lokal.`);
+      addBubble(localFallbackAI(q), "ai");
+      status.textContent = "MODE PENASIHAT LOKAL";
+    } finally {
+      inp.disabled = false;
+      btn.disabled = false;
+      inp.focus();
+    }
+  };
+
+  // ==========================================
+  // PENYIMPANAN, MUAT, EKSPOR & RESET
+  // ==========================================
+  function toast(t) {
+    let e = document.getElementById("toast");
+    if (!e) {
+      e = document.createElement("div");
+      e.id = "toast";
+      e.style.cssText = "position:fixed;bottom:20px;right:20px;background:#1c3a59;border:1px solid #4779a8;padding:12px 17px;border-radius:9px;z-index:40;box-shadow:0 10px 25px rgba(0,0,0,0.4);font-weight:600;font-size:13px";
+      document.body.appendChild(e);
+    }
+    e.textContent = t;
+    e.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => e.style.display = "none", 2600);
+  }
+
+  function saveGame() {
+    localStorage.setItem("nusantara_save", JSON.stringify({ S, offers }));
+    sysLog("SAVE: Simulasi disimpan ke localStorage.");
+    toast("Simulasi berhasil disimpan di browser.");
+  }
+
+  function loadGame() {
+    const x = localStorage.getItem("nusantara_save");
+    if (!x) return toast("Belum ada data simpanan.");
+    try {
+      const d = JSON.parse(x);
+      Object.assign(S, d.S);
+      offers = d.offers || [];
+      render();
+      syncAdminInputs();
+      sysLog("LOAD: Data simulasi dimuat.");
+      toast("Data simulasi berhasil dimuat.");
+    } catch (e) {
+      toast("Data simpanan tidak valid.");
+    }
+  }
+
+  function confirmReset() {
+    const modal = document.getElementById("confirmModal");
+    document.getElementById("modalTitle").textContent = "Reset Simulasi Negara";
+    document.getElementById("modalDesc").textContent = "Seluruh indikator ekonomi, riwayat pemerintahan, dan perubahan admin akan dikembalikan ke pengaturan awal. Lanjutkan?";
+    modal.classList.remove("hidden");
+    document.getElementById("modalConfirmBtn").onclick = () => {
+      localStorage.removeItem("nusantara_save");
+      S = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      offers = [];
+      document.getElementById("modeBadge").textContent = "MODE NORMAL";
+      render();
+      syncAdminInputs();
+      closeModal();
+      sysLog("SYSTEM RESET: Seluruh parameter dikembalikan ke nilai default.");
+      toast("Simulasi telah di-reset ke nilai default.");
+    };
+  }
+
+  function closeModal() {
+    document.getElementById("confirmModal").classList.add("hidden");
+  }
+
+  function exportSave() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ S, offers }, null, 2)], { type: "application/json" }));
+    a.download = "republik-nusantara-save.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("File JSON diekspor.");
+  }
+
+  // Inisialisasi Awal
+  sysLog("Sistem SMART GOVERNMENT | President Simulator dimuat.");
+  render();
+  syncAdminInputs();
+</script>
+</body>
+</html>
